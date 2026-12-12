@@ -41,7 +41,14 @@ jobs:
           name: Kit82-${{ matrix.name }}
           path: out
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Kit82 v0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          body: |
+            **Windows / Ableton:** Kit82-Windows-VST3.zip → copy Kit82.vst3 to C:\Program Files\Common Files\VST3\
+            **Mac / Logic:** Kit82-macOS-AU-VST3.zip → Kit82.component to ~/Library/Audio/Plug-Ins/Components/, Kit82.vst3 to ~/Library/Audio/Plug-Ins/VST3/, then `xattr -cr ~/Library/Audio/Plug-Ins`
           files: Kit82-${{ matrix.name }}.zip
