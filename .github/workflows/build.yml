@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows-VST3
+          - os: macos-latest
+            name: macOS-AU-VST3
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p out
+          find build -path "*Kit82_artefacts*" \( -name "Kit82.vst3" -o -name "Kit82.component" -o -name "Kit82.exe" -o -name "Kit82.app" \) -prune -exec cp -R {} out/ \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kit82-${{ matrix.name }}
+          path: out
