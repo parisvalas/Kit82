@@ -5,6 +5,13 @@ namespace
 const juce::Colour bg (0xff1c1a18), panel (0xff2a2724), accent (0xffff8a2a), text (0xffe8dccb);
 const juce::Colour rowCols[4] = { juce::Colour (0xffc8553d), juce::Colour (0xffd9a441),
                                   juce::Colour (0xff6c9a8b), juce::Colour (0xff8e7cc3) };
+
+// Call after creating the attachment, which installs its own text function.
+void showDecimals (juce::Slider& s, int places)
+{
+    s.textFromValueFunction = [places] (double v) { return places > 0 ? juce::String (v, places) : juce::String (juce::roundToInt (v)); };
+    s.updateText();
+}
 }
 
 void Kit82Editor::Pad::paint (juce::Graphics& g)
@@ -58,8 +65,8 @@ Kit82Editor::Kit82Editor (Kit82Processor& p) : AudioProcessorEditor (p), proc (p
     aDac    = std::make_unique<SA> (s, "dacRate", dacRate.slider);
     aCutoff = std::make_unique<SA> (s, "cutoff", cutoff.slider);
     aVel    = std::make_unique<SA> (s, "velSens", velSens.slider);
-    for (auto* k : { &master, &velSens }) k->slider.setNumDecimalPlacesToDisplay (2);
-    for (auto* k : { &dacRate, &cutoff }) k->slider.setNumDecimalPlacesToDisplay (0);
+    for (auto* k : { &master, &velSens }) showDecimals (k->slider, 2);
+    for (auto* k : { &dacRate, &cutoff }) showDecimals (k->slider, 0);
     aBits   = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (s, "bits8", bits8);
     addAndMakeVisible (bits8);
 
@@ -127,7 +134,7 @@ void Kit82Editor::selectPad (int pad)
     aPan   = std::make_unique<SA> (s, Kit82Processor::pid (pad, "pan"), pan.slider);
     aTune  = std::make_unique<SA> (s, Kit82Processor::pid (pad, "tune"), tune.slider);
     aDecay = std::make_unique<SA> (s, Kit82Processor::pid (pad, "decay"), decay.slider);
-    for (auto* k : { &level, &pan, &tune, &decay }) k->slider.setNumDecimalPlacesToDisplay (2);
+    for (auto* k : { &level, &pan, &tune, &decay }) showDecimals (k->slider, 2);
 }
 
 void Kit82Editor::filesDropped (const juce::StringArray& files, int x, int y)
