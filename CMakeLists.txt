@@ -28,6 +28,7 @@ FetchContent_Declare(JUCE
 FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(Kit82
+  ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/installer/brand/icon.png"
   COMPANY_NAME "Paris Valas Audio"
   BUNDLE_ID com.parisvalas.kit82
   IS_SYNTH TRUE
