@@ -1,15 +1,13 @@
 # Kit82 — 80s drum computer (AU / VST3)
 
-LinnDrum-style drum machine plugin. 16 pads, 92 synthesized 80s sounds (no third-party samples),
+80s drum machine plugin. 16 pads, 92 synthesized 80s sounds (no third-party samples),
 9 kit presets, per-pad user samples, and an authentic 8-bit µ-law / 28 kHz DAC character stage.
 
 Works in: **Logic Pro (AU, macOS)** · **Ableton Live 12 (VST3, Windows + macOS)** · any VST3/AU host.
 
-## Get binaries without building (recommended)
-Push this folder to a GitHub repo → **Actions** tab → `build` runs automatically and produces:
-- `Kit82-Windows-VST3` → copy `Kit82.vst3` to `C:\Program Files\Common Files\VST3\`
-- `Kit82-macOS-AU-VST3` → `Kit82.component` → `~/Library/Audio/Plug-Ins/Components/`,
-  `Kit82.vst3` → `~/Library/Audio/Plug-Ins/VST3/`, then run once: `xattr -cr ~/Library/Audio/Plug-Ins` (unsigned build)
+## Installers
+Every push to `main` builds `Kit82-macOS-Installer.pkg` and `Kit82-Windows-Setup.exe` (Actions tab, bottom of the run).
+Pushing a tag such as `v1.0.0` also publishes them as a GitHub release.
 
 ## Build locally
 Requires CMake ≥ 3.22. JUCE 8.0.9 is fetched automatically.
@@ -19,7 +17,7 @@ macOS (Xcode CLT):
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release -j
 ```
-The AU and VST3 are copied into your plug-in folders automatically. In Logic: Instrument slot → AU Instruments → Paris → Kit82.
+The AU and VST3 are copied into your plug-in folders automatically. In Logic: Instrument slot → AU Instruments → Paris Valas Audio → Kit82.
 
 Windows (Visual Studio 2022 with "Desktop development with C++"):
 ```
@@ -41,18 +39,18 @@ Static CRT is used, so no Visual C++ redistributable is needed on the target mac
 Closed hat chokes the open hat.
 
 ## Sounds (per pad "Sound" menu, automatable)
-- **Kick (10):** Linn, 808 Long, 808 Short, 909, DMX, Simmons, Gated Room, Synth Pop, Tight Funk, Arena
-- **Snare (12):** Linn, Linn Tuned Up, 808, 909, DMX, Simmons, Gated '85, Power Ballad, Piccolo, Fat Low, Electro, Crack
-- **Rim (4):** Linn, 808, 909, Sidestick
-- **Clap (6):** Linn, 808, 909, Gated Clap, Big Stack, Snap
-- **Hats closed (7) / open (7):** Linn, 808, 909, DMX, Tick, Pop, Shaker Hat / Sizzle
-- **Crash (5):** Linn, 808 Cymbal, 909 Crash, Splash, China Trash · **Ride (3):** Linn, 909 Ride, Bell
-- **Toms (7 × 3 pitches):** Linn, 808, 909, Simmons, Gated, Syndrum, Roto
+- **Kick (10):** Classic, Boom Long, Boom Short, Club, Street, Hex, Gated Room, Synth Pop, Tight Funk, Arena
+- **Snare (12):** Classic, Classic High, Boom, Club, Street, Hex, Gated '85, Power Ballad, Piccolo, Fat Low, Electro, Crack
+- **Rim (4):** Classic, Boom, Club, Sidestick
+- **Clap (6):** Classic, Boom, Club, Gated Clap, Big Stack, Snap
+- **Hats closed (7) / open (7):** Classic, Boom, Club, Street, Tick, Pop, Shaker Hat / Sizzle
+- **Crash (5):** Classic, Boom Cymbal, Club Crash, Splash, China Trash · **Ride (3):** Classic, Club Ride, Bell
+- **Toms (7 × 3 pitches):** Classic, Boom, Club, Hex, Gated, Zap, Tuned
 - **Cowbell (3), Congas (4 × 2), Shaker (3), Tamb (3)**
 
-**Kits:** Linn · 808 · 909 · DMX · Simmons · Gated '85 · Synth Pop · Power Ballad · Funk Machine
+**Kits:** Classic · Boom · Club · Street · Hex · Gated '85 · Synth Pop · Power Ballad · Funk Machine
 
-The names describe a style. All sounds are original synthesis, not samples of those machines.
+All sounds are original synthesis. No samples are used.
 
 ## Character section
 - **8-bit:** µ-law 8-bit companding, as in the early-80s sample-playback machines
@@ -74,3 +72,10 @@ File paths are saved with the project. Choosing a Sound from the menu or clickin
 - `Source/PluginEditor.*`: UI
 
 To add a sound, append a name to `variantNames()` and a parameter row in that category's table.
+
+## Signing the Mac installer
+Add these repository secrets (Settings > Secrets and variables > Actions). Until they exist, Mac builds are unsigned.
+
+- `MAC_CERTS_P12`: your Developer ID Application and Developer ID Installer certificates exported together as a .p12, then base64 encoded (`base64 -i certs.p12 | pbcopy`)
+- `MAC_CERTS_PASSWORD`: the password you gave the .p12
+- `APPLE_ID`, `APPLE_TEAM_ID`, and `APPLE_APP_PASSWORD` (an app-specific password from account.apple.com)

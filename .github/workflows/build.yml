@@ -1,54 +1,86 @@
 name: build
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: [ main, release-prep ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            name: Windows-VST3
-          - os: macos-latest
-            name: macOS-AU-VST3
-    runs-on: ${{ matrix.os }}
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (universal arm64 + x86_64)
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - name: Build
+        run: cmake --build build --config Release --target Kit82_AU Kit82_VST3 Kit82_Standalone -- -quiet
+      - name: Sign plugins
+        run: ./installer/sign-mac.sh bundles
+        env:
+          MAC_CERTS_P12: ${{ secrets.MAC_CERTS_P12 }}
+          MAC_CERTS_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+      - name: Zip plugins
+        run: |
+          cd build/Kit82_artefacts/Release
+          ditto -c -k --keepParent AU/Kit82.component $GITHUB_WORKSPACE/Kit82-mac-AU.zip
+          ditto -c -k --keepParent VST3/Kit82.vst3 $GITHUB_WORKSPACE/Kit82-mac-VST3.zip
+          ditto -c -k --keepParent Standalone/Kit82.app $GITHUB_WORKSPACE/Kit82-mac-Standalone.zip
+      - name: Build .pkg installer
+        run: ./installer/make-pkg.sh
+      - name: Sign and notarize installer
+        run: ./installer/sign-mac.sh pkg
+        env:
+          MAC_CERTS_P12: ${{ secrets.MAC_CERTS_P12 }}
+          MAC_CERTS_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kit82-mac
+          path: |
+            Kit82-mac-*.zip
+            Kit82-macOS-Installer.pkg
+
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -A x64
       - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Collect
-        shell: bash
+        run: cmake --build build --config Release --target Kit82_VST3 Kit82_Standalone
+      - name: Package
+        shell: pwsh
         run: |
-          mkdir -p out
-          find build -path "*Kit82_artefacts*" \( -name "Kit82.vst3" -o -name "Kit82.component" -o -name "Kit82.exe" -o -name "Kit82.app" \) -prune -exec cp -R {} out/ \;
-          ls -la out
-      - name: Zip
-        shell: bash
+          Compress-Archive -Path build/Kit82_artefacts/Release/VST3/Kit82.vst3 -DestinationPath Kit82-win-VST3.zip
+          Compress-Archive -Path build/Kit82_artefacts/Release/Standalone/Kit82.exe -DestinationPath Kit82-win-Standalone.zip
+      - name: Build Setup.exe (Inno Setup)
+        shell: pwsh
         run: |
-          cd out
-          if [[ "$RUNNER_OS" == "Windows" ]]; then 7z a -tzip "../Kit82-${{ matrix.name }}.zip" . ; else ditto -c -k --keepParent . "../Kit82-${{ matrix.name }}.zip" ; fi
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc installer\setup.iss
       - uses: actions/upload-artifact@v4
         with:
-          name: Kit82-${{ matrix.name }}
-          path: out
-      - name: Publish release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+          name: Kit82-windows
+          path: |
+            Kit82-win-*.zip
+            Kit82-Windows-Setup.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ macos, windows ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Kit82 v0.1.${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
-          make_latest: true
-          body: |
-            **Windows / Ableton:** Kit82-Windows-VST3.zip → copy Kit82.vst3 to C:\Program Files\Common Files\VST3\
-            **Mac / Logic:** Kit82-macOS-AU-VST3.zip → Kit82.component to ~/Library/Audio/Plug-Ins/Components/, Kit82.vst3 to ~/Library/Audio/Plug-Ins/VST3/, then `xattr -cr ~/Library/Audio/Plug-Ins`
-          files: Kit82-${{ matrix.name }}.zip
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.zip
+            *.pkg
+            *.exe

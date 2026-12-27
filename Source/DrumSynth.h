@@ -21,18 +21,18 @@ inline const std::array<PadInfo, 16> kPads {{
 inline const juce::StringArray& variantNames (Cat c)
 {
     static const std::array<juce::StringArray, NumCats> names {{
-        { "Linn", "808 Long", "808 Short", "909", "DMX", "Simmons", "Gated Room", "Synth Pop", "Tight Funk", "Arena" },
-        { "Linn", "Linn Tuned Up", "808", "909", "DMX", "Simmons", "Gated '85", "Power Ballad", "Piccolo", "Fat Low", "Electro", "Crack" },
-        { "Linn", "808", "909", "Sidestick" },
-        { "Linn", "808", "909", "Gated Clap", "Big Stack", "Snap" },
-        { "Linn", "808", "909", "DMX", "Tick", "Pop Tight", "Shaker Hat" },
-        { "Linn", "808", "909", "DMX", "Tick", "Pop", "Sizzle" },
-        { "Linn", "808 Cymbal", "909 Crash", "Splash", "China Trash" },
-        { "Linn", "909 Ride", "Bell" },
-        { "Linn", "808", "909", "Simmons", "Gated", "Syndrum", "Roto" },
-        { "808", "Linn", "Agogo" },
-        { "Linn", "808", "Timbale", "Slap" },
-        { "Cabasa", "Shaker", "808 Maracas" },
+        { "Classic", "Boom Long", "Boom Short", "Club", "Street", "Hex", "Gated Room", "Synth Pop", "Tight Funk", "Arena" },
+        { "Classic", "Classic High", "Boom", "Club", "Street", "Hex", "Gated '85", "Power Ballad", "Piccolo", "Fat Low", "Electro", "Crack" },
+        { "Classic", "Boom", "Club", "Sidestick" },
+        { "Classic", "Boom", "Club", "Gated Clap", "Big Stack", "Snap" },
+        { "Classic", "Boom", "Club", "Street", "Tick", "Pop Tight", "Shaker Hat" },
+        { "Classic", "Boom", "Club", "Street", "Tick", "Pop", "Sizzle" },
+        { "Classic", "Boom Cymbal", "Club Crash", "Splash", "China Trash" },
+        { "Classic", "Club Ride", "Bell" },
+        { "Classic", "Boom", "Club", "Hex", "Gated", "Zap", "Tuned" },
+        { "Boom", "Classic", "Agogo" },
+        { "Classic", "Boom", "Timbale", "Slap" },
+        { "Cabasa", "Shaker", "Maracas" },
         { "Tamb", "Long Tamb", "Jingle" } }};
     return names[(size_t) c];
 }
@@ -43,15 +43,15 @@ struct KitPreset { const char* name; std::array<const char*, 16> sounds; };
 inline const std::array<KitPreset, 9>& kitPresets()
 {
     static const std::array<KitPreset, 9> kits {{
-        { "Linn",         {{ "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Linn", "Cabasa", "Tamb" }} },
-        { "808",          {{ "808 Long", "808", "808", "808", "808", "808", "808 Cymbal", "Bell", "808", "808", "808", "808", "808", "808", "808 Maracas", "Tamb" }} },
-        { "909",          {{ "909", "909", "909", "909", "909", "909", "909 Crash", "909 Ride", "909", "909", "909", "808", "Linn", "Linn", "Shaker", "Tamb" }} },
-        { "DMX",          {{ "DMX", "DMX", "Sidestick", "Linn", "DMX", "DMX", "Linn", "Linn", "Roto", "Roto", "Roto", "Linn", "Linn", "Linn", "Cabasa", "Tamb" }} },
-        { "Simmons",      {{ "Simmons", "Simmons", "909", "Snap", "Tick", "Tick", "Splash", "909 Ride", "Simmons", "Simmons", "Simmons", "Agogo", "Slap", "Slap", "808 Maracas", "Jingle" }} },
-        { "Gated '85",    {{ "Gated Room", "Gated '85", "Sidestick", "Gated Clap", "Linn", "Linn", "909 Crash", "Linn", "Gated", "Gated", "Gated", "Linn", "Timbale", "Timbale", "Shaker", "Long Tamb" }} },
-        { "Synth Pop",    {{ "Synth Pop", "Electro", "808", "Big Stack", "Pop Tight", "Pop", "Splash", "Bell", "Syndrum", "Syndrum", "Syndrum", "808", "808", "808", "Shaker", "Jingle" }} },
-        { "Power Ballad", {{ "Arena", "Power Ballad", "Sidestick", "Big Stack", "DMX", "Sizzle", "China Trash", "Bell", "Gated", "Gated", "Gated", "Linn", "Timbale", "Timbale", "Cabasa", "Long Tamb" }} },
-        { "Funk Machine", {{ "Tight Funk", "Crack", "Linn", "909", "Tick", "909", "Linn", "909 Ride", "Roto", "Roto", "Roto", "808", "Slap", "Slap", "808 Maracas", "Tamb" }} } }};
+        { "Classic",         {{ "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Classic", "Cabasa", "Tamb" }} },
+        { "Boom",          {{ "Boom Long", "Boom", "Boom", "Boom", "Boom", "Boom", "Boom Cymbal", "Bell", "Boom", "Boom", "Boom", "Boom", "Boom", "Boom", "Maracas", "Tamb" }} },
+        { "Club",          {{ "Club", "Club", "Club", "Club", "Club", "Club", "Club Crash", "Club Ride", "Club", "Club", "Club", "Boom", "Classic", "Classic", "Shaker", "Tamb" }} },
+        { "Street",          {{ "Street", "Street", "Sidestick", "Classic", "Street", "Street", "Classic", "Classic", "Tuned", "Tuned", "Tuned", "Classic", "Classic", "Classic", "Cabasa", "Tamb" }} },
+        { "Hex",      {{ "Hex", "Hex", "Club", "Snap", "Tick", "Tick", "Splash", "Club Ride", "Hex", "Hex", "Hex", "Agogo", "Slap", "Slap", "Maracas", "Jingle" }} },
+        { "Gated '85",    {{ "Gated Room", "Gated '85", "Sidestick", "Gated Clap", "Classic", "Classic", "Club Crash", "Classic", "Gated", "Gated", "Gated", "Classic", "Timbale", "Timbale", "Shaker", "Long Tamb" }} },
+        { "Synth Pop",    {{ "Synth Pop", "Electro", "Boom", "Big Stack", "Pop Tight", "Pop", "Splash", "Bell", "Zap", "Zap", "Zap", "Boom", "Boom", "Boom", "Shaker", "Jingle" }} },
+        { "Power Ballad", {{ "Arena", "Power Ballad", "Sidestick", "Big Stack", "Street", "Sizzle", "China Trash", "Bell", "Gated", "Gated", "Gated", "Classic", "Timbale", "Timbale", "Cabasa", "Long Tamb" }} },
+        { "Funk Machine", {{ "Tight Funk", "Crack", "Classic", "Club", "Tick", "Club", "Classic", "Club Ride", "Tuned", "Tuned", "Tuned", "Boom", "Slap", "Slap", "Maracas", "Tamb" }} } }};
     return kits;
 }
 

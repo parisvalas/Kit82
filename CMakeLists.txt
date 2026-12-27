@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Kit82 VERSION 0.1.0)
+project(Kit82 VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(APPLE)
@@ -28,8 +28,8 @@ FetchContent_Declare(JUCE
 FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(Kit82
-  COMPANY_NAME "Paris"
-  BUNDLE_ID com.paris.kit82
+  COMPANY_NAME "Paris Valas Audio"
+  BUNDLE_ID com.parisvalas.kit82
   IS_SYNTH TRUE
   NEEDS_MIDI_INPUT TRUE
   NEEDS_MIDI_OUTPUT FALSE

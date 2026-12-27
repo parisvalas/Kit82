@@ -58,6 +58,8 @@ Kit82Editor::Kit82Editor (Kit82Processor& p) : AudioProcessorEditor (p), proc (p
     aDac    = std::make_unique<SA> (s, "dacRate", dacRate.slider);
     aCutoff = std::make_unique<SA> (s, "cutoff", cutoff.slider);
     aVel    = std::make_unique<SA> (s, "velSens", velSens.slider);
+    for (auto* k : { &master, &velSens }) k->slider.setNumDecimalPlacesToDisplay (2);
+    for (auto* k : { &dacRate, &cutoff }) k->slider.setNumDecimalPlacesToDisplay (0);
     aBits   = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (s, "bits8", bits8);
     addAndMakeVisible (bits8);
 
@@ -125,6 +127,7 @@ void Kit82Editor::selectPad (int pad)
     aPan   = std::make_unique<SA> (s, Kit82Processor::pid (pad, "pan"), pan.slider);
     aTune  = std::make_unique<SA> (s, Kit82Processor::pid (pad, "tune"), tune.slider);
     aDecay = std::make_unique<SA> (s, Kit82Processor::pid (pad, "decay"), decay.slider);
+    for (auto* k : { &level, &pan, &tune, &decay }) k->slider.setNumDecimalPlacesToDisplay (2);
 }
 
 void Kit82Editor::filesDropped (const juce::StringArray& files, int x, int y)
@@ -167,7 +170,7 @@ void Kit82Editor::resized()
 {
     const int padSize = 106;
     for (auto& pd : pads)
-        pd.setBounds (10 + (pd.index % 4) * (padSize + 4), 50 + (pd.index / 4) * (padSize - 28 + 4) , padSize, padSize - 28);
+        pd.setBounds (10 + (pd.index % 4) * (padSize + 4), 50 + (pd.index / 4) * (padSize - 28 + 2), padSize, padSize - 28);
 
     padName.setBounds (472, 58, 330, 26);
     soundBox.setBounds (472, 88, 200, 24);
